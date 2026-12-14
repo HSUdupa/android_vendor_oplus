@@ -1,0 +1,89 @@
+android_app_import {
+    name: "OnePlusCamera",
+    // NOTE: this APK is *not* the pristine stock file. It is produced by
+    // tools/patch_camera_apk.sh in ebba-camera-port, which:
+    //   * removes lib/arm64-v8a/libcutils.so (old copy that lacks
+    //     atrace_get_enabled_tags and shadows /vendor/lib64/libcutils.so, so
+    //     dlopen("/vendor/lib64/libAlgoProcess.so") fails),
+    //   * replaces lib/arm64-v8a/libc++.so with the ROM's platform copy
+    //     (libion.so needs it and the app's linker namespace does not search
+    //     /vendor/lib64; the stock OOS 11 libc++ lacks symbols required by
+    //     OOS 13-era vendor libs, e.g. __libcpp_verbose_abort used by
+    //     vendor.qti.hardware.camera.postproc@1.0.so),
+    //   * retargets libcamera_metadata.so DT_NEEDED libcutils.so to libc.so,
+    //   * patches smali: explicit CONTROL_ZOOM_RATIO, native-library init in
+    //     NativeCameraMetadata.<clinit>, and disables the crash-prone
+    //     OPSuperClearCameraImpl,
+    //   * re-signs with the ROM testkey.
+    // Re-apply the patch if this file is ever replaced with a fresh
+    // OnePlusCamera.apk.
+    //
+    // preprocessed: true + skip_preprocessed_apk_checks: true tells Soong the
+    // APK is already final (v2/v3 signed, aligned) and to skip uncompress-dex
+    // and zipalign which would break the signature. The APK has compressed dex;
+    // at runtime ART handles this via odex extraction.
+    apk: "proprietary/system_ext/priv-app/OnePlusCamera/OnePlusCamera.apk",
+    presigned: true,
+    privileged: true,
+    preprocessed: true,
+    skip_preprocessed_apk_checks: true,
+    vendor: true,
+    optional_uses_libs: ["oplus-fwk"],
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// Not shipped (see camera.mk). It declares android:sharedUserId="android.uid.system"
+// but is OnePlus-signed, so PackageManager rejects it at boot. Kept here only so
+// the blob stays in the prebuilt set if it is ever platform-signed on purpose.
+android_app_import {
+    name: "OnePlusCameraService",
+    apk: "proprietary/system_ext/priv-app/OnePlusCameraService/OnePlusCameraService.apk",
+    presigned: true,
+    privileged: true,
+    vendor: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libsingle_camera_bokeh_native",
+    srcs: ["proprietary/system_ext/lib64/libsingle_camera_bokeh_native.so"],
+    system_ext_specific: true,
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm64: {
+            enabled: true,
+        },
+        android_arm: {
+            enabled: false,
+        },
+    },
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-oneplus-camera",
+    src: "proprietary/system_ext/etc/permissions/com.oneplus.camera.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-oneplus-camera-service",
+    src: "proprietary/system_ext/etc/permissions/com.oneplus.camera.service.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "oplus-camera-permissions",
+    src: "oplus-camera-permissions.xml",
+    filename: "oplus-camera-permissions.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}

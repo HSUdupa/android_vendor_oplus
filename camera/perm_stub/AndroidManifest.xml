@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.oplus.permstub">
+
+    <permission
+        android:name="oplus.permission.OPLUS_COMPONENT_SAFE"
+        android:protectionLevel="signature|privileged" />
+
+    <permission
+        android:name="com.oplus.permission.safe.SECURITY"
+        android:protectionLevel="signature|privileged" />
+
+    <!-- Required by com.oneplus.camera (CameraActivity.getRequiredPermissions).
+         Nothing in the stock OOS blob set declares it, so without this stub the
+         app throws NameNotFoundException and bails out of onResume. -->
+    <permission
+        android:name="com.oneplus.camera.CAMERA_SERVICE"
+        android:protectionLevel="signature|privileged" />
+</manifest>

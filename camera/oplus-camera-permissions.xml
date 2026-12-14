@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <permission name="oplus.permission.OPLUS_COMPONENT_SAFE"
+        protectionLevel="signature|privileged" />
+
+    <!-- com.oneplus.camera requests this in CameraActivity.getRequiredPermissions()
+         and aborts camera initialisation if it is undefined. It is granted
+         because the app lives in /vendor/priv-app and holds the privileged
+         permission allowlist entry. -->
+    <permission name="com.oneplus.camera.CAMERA_SERVICE"
+        protectionLevel="signature|privileged" />
+</permissions>
